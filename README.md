@@ -43,7 +43,7 @@ Este workshop práctico te guiará en el desarrollo de un **Sistema de Encuestas
 | **Tecnología** | C# .NET 8 |
 | **Arquitectura** | Vertical Slice + Repository Pattern |
 | **Idioma** | Español (código, comentarios, documentación) |
-| **Base de datos** | SQL Server / SQLite (desarrollo) |
+| **Base de datos** | InMemory (desarrollo) / SQL Server (producción) |
 | **Frontend** | Blazor WebAssembly |
 
 ---
@@ -275,7 +275,7 @@ git --version     # Git
 
 ---
 
-##  LABORATORIO 1: Especificaciones con IA (30 min)
+## 🔬 LABORATORIO 1: Especificaciones con IA (30 min)
 
 ### Objetivos
 - ✅ Usar Modo Ask para explorar y diseñar
@@ -451,6 +451,21 @@ Para cada endpoint incluye:
 Todo en español
 ```
 
+**✅ Verificar antes de continuar:**
+- [ ] Existen los 3 archivos en `docs/especificaciones/`
+- [ ] Los diagramas Mermaid se renderizan correctamente en VS Code
+- [ ] La tabla de endpoints está completa
+
+---
+
+### 🛠️ Troubleshooting Lab 1
+
+| Problema | Solución |
+|----------|----------|
+| Copilot no crea archivos | Verifica que estés en **Modo Agent**, no en Modo Ask |
+| Los diagramas Mermaid no se ven | Instala la extensión "Markdown Preview Mermaid Support" |
+| Copilot responde en inglés | Agrega "Responde en español" al final del prompt |
+
 ---
 
 ## 🔬 LABORATORIO 2: REST API con .NET (45 min)
@@ -621,6 +636,8 @@ Muéstrame el plan antes de ejecutar
 
 **Revisa y aprueba** cada paso del plan.
 
+**✅ Verificar:** Después de aprobar el plan, verifica que se crearon los archivos en `src/INEGI.Encuestas.API/Funcionalidades/Encuestas/`
+
 ---
 
 ### Paso 2.4: Implementar DbContext
@@ -724,6 +741,8 @@ Abre en el navegador: `https://localhost:5001/swagger` o `http://localhost:5000/
 - GET /api/v1/encuestas retorna las encuestas semilla
 - POST /api/v1/encuestas puede crear nuevas encuestas
 
+> **💡 Si algo falla:** Revisa la consola de VS Code para ver errores de compilación o runtime.
+
 ---
 
 ### Paso 2.8: Implementar funcionalidad de Preguntas
@@ -749,9 +768,31 @@ Crea en src/INEGI.Encuestas.API/Funcionalidades/:
 Muéstrame el plan primero
 ```
 
+**✅ Verificar antes de continuar:**
+- [ ] La API compila sin errores (`dotnet build`)
+- [ ] Swagger muestra endpoints de Encuestas y Preguntas
+- [ ] Los datos semilla se cargan al iniciar
+
+---
+
+### 🛠️ Troubleshooting Lab 2
+
+| Problema | Solución |
+|----------|----------|
+| Error "Package not found" | Ejecuta `dotnet restore` en la carpeta del proyecto |
+| DbContext no registrado | Verifica que `Program.cs` tenga `builder.Services.AddDbContext<...>` |
+| Swagger no aparece | Asegúrate de que `app.UseSwagger()` esté antes de `app.Run()` |
+| Puerto en uso | Cambia el puerto en `launchSettings.json` o cierra otras instancias |
+| Datos semilla no aparecen | Verifica que `InicializarDatosSemilla()` se llame en `Program.cs` |
+
 ---
 
 ## 🔬 LABORATORIO 3: Frontend con Agente Especializado (30 min)
+
+> **⚠️ PRERREQUISITO:** Este laboratorio requiere haber completado el **Laboratorio 2**. Necesitas:
+> - La solución `INEGI.Encuestas.sln` creada
+> - El proyecto `INEGI.Encuestas.API` funcionando
+> - El archivo `.github/copilot-instructions.md` configurado
 
 ### Objetivos
 - ✅ Crear un agente personalizado especializado
@@ -802,9 +843,11 @@ Eres un experto en desarrollo frontend para el Instituto Nacional de Estadístic
 
 ---
 
-### Paso 3.2: Analizar el sitio de INEGI con screenshot 📸
+### Paso 3.2: Analizar el sitio de INEGI con screenshot 📸 *(Opcional)*
 
 > **💡 DEMOSTRACIÓN:** Copilot puede analizar imágenes para extraer información de diseño como colores, tipografía y estilos.
+>
+> **📝 NOTA:** Los pasos 3.2 y 3.3 son opcionales pero recomendados. Si los omites, el agente usará colores institucionales genéricos definidos en el paso 3.1.
 
 **📍 Instrucciones:**
 1. Abre el sitio oficial de INEGI: https://www.inegi.org.mx/
@@ -842,9 +885,9 @@ Genera esta información en formato que pueda agregar al agente frontend-inegi.m
 
 ---
 
-### Paso 3.3: Actualizar el agente con estilos de INEGI 🎨
+### Paso 3.3: Actualizar el agente con estilos de INEGI 🎨 *(Opcional)*
 
-> **💡 NOTA:** Ahora actualizamos el agente básico con la información extraída del screenshot.
+> **💡 NOTA:** Ahora actualizamos el agente básico con la información extraída del screenshot. (Requiere haber completado el paso 3.2)
 
 **🤖 PROMPT en Modo Agent:**
 
@@ -897,6 +940,8 @@ cd src
 dotnet new blazorwasm -n INEGI.Encuestas.Web -f net8.0
 dotnet sln add INEGI.Encuestas.Web
 ```
+
+**✅ Verificar:** El proyecto aparece en la solución (`dotnet sln list`)
 
 ---
 
@@ -1053,7 +1098,8 @@ La página debe consumir el servicio de encuestas e inyectarlo apropiadamente
 ```
 @frontend-inegi Configura el Program.cs del proyecto web para:
 
-1. Registrar el HttpClient con la URL base de la API (usa localhost para desarrollo)
+1. Registrar el HttpClient con la URL base de la API:
+   - Usa https://localhost:5001 para desarrollo (mismo puerto configurado en la API)
 
 2. Registrar el servicio de encuestas en el contenedor de inyección de dependencias
 
@@ -1103,9 +1149,30 @@ dotnet run
 
 Abre el navegador en la URL indicada (generalmente `https://localhost:5002` o similar).
 
+**✅ Verificar antes de continuar:**
+- [ ] El frontend carga sin errores en el navegador
+- [ ] Los estilos INEGI se aplican correctamente
+- [ ] La página de inicio muestra las secciones diseñadas
+
+---
+
+### 🛠️ Troubleshooting Lab 3
+
+| Problema | Solución |
+|----------|----------|
+| El agente @frontend-inegi no responde | Recarga VS Code después de crear el archivo del agente |
+| CORS error al conectar con API | Verifica que la API tenga CORS habilitado para localhost |
+| Estilos no se aplican | Revisa que `index.html` referencie el archivo CSS correcto |
+| Componentes no se renderizan | Verifica los `@using` en `_Imports.razor` |
+| HttpClient error | Confirma que la URL base coincida con el puerto de la API |
+
 ---
 
 ## 🔬 LABORATORIO 4: Pruebas y Documentación (20 min)
+
+> **⚠️ PRERREQUISITO:** Este laboratorio requiere haber completado el **Laboratorio 2**. Necesitas:
+> - El proyecto `INEGI.Encuestas.API` con las entidades y controladores creados
+> - El proyecto `INEGI.Encuestas.Pruebas` en la solución
 
 ### Objetivos
 - ✅ Generar pruebas unitarias automáticamente
@@ -1153,6 +1220,7 @@ Requisitos generales:
 Instala los paquetes de pruebas en INEGI.Encuestas.Pruebas:
 - FluentAssertions
 - Moq
+- Microsoft.AspNetCore.Mvc.Testing (para pruebas de integración)
 ```
 
 **📝 Alternativa manual:**
@@ -1161,6 +1229,7 @@ Instala los paquetes de pruebas en INEGI.Encuestas.Pruebas:
 cd src/INEGI.Encuestas.Pruebas
 dotnet add package FluentAssertions
 dotnet add package Moq
+dotnet add package Microsoft.AspNetCore.Mvc.Testing
 ```
 
 ---
@@ -1243,9 +1312,31 @@ cd src/INEGI.Encuestas.Pruebas
 dotnet test --verbosity normal
 ```
 
+**✅ Verificar antes de continuar:**
+- [ ] Todas las pruebas pasan (verde)
+- [ ] Swagger muestra la documentación XML
+- [ ] Los comentarios aparecen en cada endpoint
+
+---
+
+### 🛠️ Troubleshooting Lab 4
+
+| Problema | Solución |
+|----------|----------|
+| FluentAssertions no encontrado | Ejecuta `dotnet restore` en el proyecto de pruebas |
+| WebApplicationFactory falla | Asegúrate de tener el paquete `Microsoft.AspNetCore.Mvc.Testing` |
+| Pruebas fallan por datos | Cada prueba debe usar su propia instancia de BD en memoria |
+| Documentación XML no aparece | Verifica `GenerateDocumentationFile` en el .csproj |
+| Warnings CS1591 | Agrega `<NoWarn>CS1591</NoWarn>` al .csproj si deseas suprimirlos |
+
 ---
 
 ## 🔬 LABORATORIO 5: Características Avanzadas (15 min)
+
+> **⚠️ PRERREQUISITO:** Este laboratorio requiere haber completado los **Laboratorios 2 y 3**. Necesitas:
+> - La estructura completa del proyecto API
+> - El archivo `.github/copilot-instructions.md` configurado
+> - Familiaridad con los modos de Copilot (Ask, Agent, Plan)
 
 ### Objetivos
 - ✅ Traducir código legacy a C# moderno
@@ -1258,7 +1349,13 @@ dotnet test --verbosity normal
 
 > **💡 ESCENARIO:** Tienes código VB.NET antiguo que necesitas migrar a C# moderno.
 
-**📝 Crea el archivo de ejemplo:** `legacy/ConsultaEncuesta.vb`
+**📝 Primero crea la carpeta y el archivo de ejemplo:**
+
+```powershell
+mkdir legacy
+```
+
+**Luego crea el archivo:** `legacy/ConsultaEncuesta.vb`
 
 ```vb
 ' Código VB.NET legacy de ejemplo - Sistema anterior de INEGI
@@ -1503,6 +1600,22 @@ Evalúa:
 Proporciona retroalimentación detallada con sugerencias de mejora específicas.
 ```
 
+**✅ Verificar al finalizar el workshop:**
+- [ ] Código legacy traducido compila sin errores
+- [ ] El endpoint de exportación genera archivo Excel válido
+- [ ] El agente @revisor-codigo proporciona feedback útil
+
+---
+
+### 🛠️ Troubleshooting Lab 5
+
+| Problema | Solución |
+|----------|----------|
+| ClosedXML no instala | Verifica conexión a internet y ejecuta `dotnet restore` |
+| Error al generar Excel | Asegúrate de que el servicio esté registrado en DI |
+| Agente @revisor-codigo no funciona | Verifica la ruta `.github/agents/revisor-codigo.md` |
+| Traducción de VB.NET incompleta | Proporciona más contexto en el prompt sobre los estándares |
+
 ---
 
 ## 📖 Referencia Rápida
@@ -1560,7 +1673,7 @@ Al terminar el workshop, deberías tener:
 
 ### Frontend
 - [ ] Proyecto Blazor WebAssembly
-- [ ] `wwwroot/css/tema-inegi.css` con estilos institucionales
+- [ ] Archivo CSS con estilos institucionales INEGI
 - [ ] `Components/Layout/MainLayout.razor`
 - [ ] `Components/Pages/Inicio.razor`
 - [ ] `Components/Pages/Encuestas.razor`
